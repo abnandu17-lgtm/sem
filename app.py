@@ -1,6 +1,7 @@
 
 import os
 import re
+import random
 from pathlib import Path
 
 import pandas as pd
@@ -11,26 +12,49 @@ CSV = BASE / "data" / "students.csv"
 
 COLS = ["admission_no", "status", "failed_subjects"]
 
+PASS_DIALOGUES = [
+    ("ACADEMIC WEAPON 🔥", "Bro came, wrote, conquered!"),
+    ("MAIN CHARACTER ENERGY 🗿", "The semester tried to defeat you. It failed."),
+    ("LEGENDARY PERFORMANCE 👑", "Your parents can finally sleep peacefully."),
+    ("THALA FOR A REASON 😎", "No backlogs. Just pure dominance."),
+    ("MISSION PASSED 🚀", "Respect +1000. Tension -100."),
+    ("GOAT STATUS 🐐", "Even supplementary exams don't know you."),
+    ("VIRAT KOHLI MODE 🏏", "What a chase! Match finished successfully.")
+]
+
+FAIL_DIALOGUES = [
+    ("BRO GOT COOKED 💀", "The question paper won this round."),
+    ("BACKLOG DLC UNLOCKED 🎮", "New missions have entered your semester."),
+    ("INTERVAL BLOCK 🍿", "Picture abhi baaki hai mere dost!"),
+    ("VILLAIN ORIGIN STORY 😭", "This is not the end. This is character development."),
+    ("COMEBACK LOADING 🔥", "Legends are not made in easy situations."),
+    ("MISSION FAILED 💀", "Don't worry bro. Rematch is coming."),
+    ("QUANTUM CONFUSION 🧠", "Even quantum physics couldn't predict this.")
+]
+
 st.set_page_config(
     page_title="EEE 3-1 Results 2026",
     page_icon="🎓",
     layout="centered"
 )
 
-# SIMPLE UI
+
+# CSS DESIGN AND ANIMATIONS
 
 st.markdown("""
 <style>
+
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Bungee&display=swap');
 
 .stApp {
     background: #100d19;
-    color: #ffffff;
+    color: white;
 }
 
 .block-container {
     max-width: 750px;
     padding-top: 2rem;
+    padding-bottom: 2rem;
 }
 
 .hero {
@@ -39,44 +63,190 @@ st.markdown("""
     border-radius: 15px;
     background: #1c1728;
     margin-bottom: 30px;
+    border: 1px solid #393047;
 }
 
 .hero h1 {
     font-family: 'Bungee', sans-serif;
     font-size: clamp(25px, 6vw, 40px);
-    color: #ffffff;
+    color: white;
 }
 
 .hero p {
-    font-family: 'Space Grotesk', sans-serif;
     color: #cccccc;
     font-size: 14px;
 }
 
-.result-box {
-    background: transparent;
-    border: 1px solid #777777;
-    border-radius: 10px;
-    padding: 20px;
-    margin-top: 20px;
+/* RESULT CARD */
+
+.result-card {
+    position: relative;
+    overflow: hidden;
+    padding: 30px 18px;
+    border-radius: 20px;
+    margin-top: 25px;
+    text-align: center;
+    animation: reveal 0.8s ease-out;
+}
+
+.pass-card {
+    background: linear-gradient(
+        135deg,
+        #064e3b,
+        #059669,
+        #34d399
+    );
+    border: 2px solid #a7f3d0;
+    box-shadow: 0 0 25px #10b981;
+    animation: reveal 0.8s ease-out, passGlow 2s infinite alternate;
+}
+
+.fail-card {
+    background: linear-gradient(
+        135deg,
+        #881337,
+        #e11d48,
+        #fb7185
+    );
+    border: 2px solid #fecdd3;
+    box-shadow: 0 0 25px #f43f5e;
+    animation: reveal 0.8s ease-out, failGlow 1.5s infinite alternate;
 }
 
 .result-status {
-    font-size: 35px;
-    font-weight: 700;
-    margin: 10px 0;
+    font-family: 'Bungee', sans-serif;
+    font-size: clamp(42px, 10vw, 65px);
+    color: white;
+    animation: textPop 0.8s ease-out;
 }
 
+.result-adm {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.result-message {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* DIALOGUE */
+
+.dialogue-card {
+    background: #29213a;
+    border: 1px solid #55436c;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 18px;
+    text-align: center;
+    animation: reveal 1s ease-out;
+}
+
+.dialogue-card h3 {
+    color: #ffd43b;
+    font-size: 22px;
+}
+
+/* SUBJECT LIST */
+
 .subject {
-    padding: 10px;
-    margin: 7px 0;
-    border: 1px solid #555555;
-    border-radius: 7px;
+    background: #30243b;
+    border: 1px solid #77617e;
+    padding: 12px;
+    border-radius: 9px;
+    margin: 8px 0;
+    animation: reveal 0.5s ease-out;
+    transition: transform 0.2s ease;
+}
+
+.subject:hover {
+    transform: translateX(8px);
+}
+
+/* BUTTON */
+
+.stButton button {
+    width: 100%;
+    border-radius: 10px;
+    background: #ffd43b;
+    color: #17111f;
+    font-weight: 800;
+    border: none;
+    min-height: 48px;
+    transition: all 0.2s ease;
+}
+
+.stButton button:hover {
+    background: #ffe477;
+    color: #17111f;
+    transform: scale(1.02);
+}
+
+/* ANIMATIONS */
+
+@keyframes reveal {
+    0% {
+        opacity: 0;
+        transform: scale(0.5) rotate(-3deg);
+    }
+
+    70% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes passGlow {
+    from {
+        box-shadow: 0 0 10px #10b981;
+    }
+
+    to {
+        box-shadow:
+            0 0 35px #34d399,
+            0 0 60px #facc15;
+    }
+}
+
+@keyframes failGlow {
+    from {
+        box-shadow: 0 0 10px #e11d48;
+    }
+
+    to {
+        box-shadow: 0 0 35px #fb7185;
+    }
+}
+
+@keyframes textPop {
+    from {
+        transform: scale(0.2);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 footer {
     visibility: hidden;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .result-card,
+    .result-status,
+    .dialogue-card,
+    .subject {
+        animation: none !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -91,14 +261,20 @@ def validate(df):
     if df.admission_no.duplicated().any():
         return "Duplicate admission numbers found."
 
-    if not df.admission_no.str.fullmatch(r"\d{5}A\d{4}").all():
+    if not df.admission_no.str.fullmatch(
+        r"\d{5}A\d{4}"
+    ).all():
         return "Invalid admission number found."
 
-    if not df.status.isin(["PASS", "FAIL", "UNKNOWN"]).all():
+    if not df.status.isin(
+        ["PASS", "FAIL", "UNKNOWN"]
+    ).all():
         return "Invalid result status."
 
-    if ((df.status == "FAIL") !=
-            (df.failed_subjects.str.strip() != "")).any():
+    if (
+        (df.status == "FAIL")
+        != (df.failed_subjects.str.strip() != "")
+    ).any():
         return "Failed subjects must be provided only for FAIL students."
 
     return None
@@ -129,84 +305,170 @@ if problem:
     st.stop()
 
 
-# RESULT SEARCH
+# SEARCH FORM
 
 st.markdown("## 🔍 Find Your Result")
 
-query = st.text_input(
-    "Enter your admission number",
-    placeholder="for ex:24001A0233",
-    max_chars=20
-)
+with st.form("result_form"):
 
-adm = re.sub(r"\s", "", query).upper()
+    query = st.text_input(
+        "Enter your admission number",
+        placeholder="for ex:24001A0233",
+        max_chars=20
+    )
+
+    submitted = st.form_submit_button(
+        "🚀 VIEW RESULT"
+    )
 
 
-if adm:
+# RESULT PROCESSING
 
-    hit = df[df.admission_no == adm]
+if submitted:
 
-    if hit.empty:
+    adm = re.sub(r"\s", "", query).upper()
 
-        st.warning("Admission number not found. Please check and try again.")
+    if not adm:
+
+        st.warning("Please enter your admission number.")
+
+    elif not re.fullmatch(r"\d{5}A\d{4}", adm):
+
+        st.warning("Enter a valid admission number.")
 
     else:
 
-        row = hit.iloc[0]
+        hit = df[df.admission_no == adm]
 
-        if row.status == "UNKNOWN":
+        if hit.empty:
 
+            st.error("🚫 Admission number not found.")
             st.info(
-                f"{adm}: Result not available in the provided result sheets."
+                "Check your admission number and try again."
             )
-
-            st.write("Please confirm with the department.")
 
         else:
 
-            fails = [
-                subject.strip()
-                for subject in row.failed_subjects.split(";")
-                if subject.strip()
-            ]
+            row = hit.iloc[0]
 
-            st.markdown("---")
+            if row.status == "UNKNOWN":
 
-            st.markdown(f"### Admission Number: {adm}")
+                st.info(
+                    f"{adm}: Result not available in the provided result sheets."
+                )
 
-            st.markdown(
-                f'<div class="result-box">'
-                f'<div class="result-status">{row.status}</div>'
-                f'<p>Failed Subjects: {len(fails)}</p>'
-                f'</div>',
-                unsafe_allow_html=True
-            )
-
-            if row.status == "PASS":
-
-                st.success("Congratulations! You have passed the semester.")
-
-                st.write("You survived the semester. Well done! 👏")
-
-                st.balloons()
+                st.write(
+                    "Please confirm with the department."
+                )
 
             else:
 
-                st.write("### Failed Subjects")
+                passed = row.status == "PASS"
 
-                for subject in fails:
+                fails = [
+                    s.strip()
+                    for s in row.failed_subjects.split(";")
+                    if s.strip()
+                ]
 
-                    st.markdown(
-                        f'<div class="subject">{subject}</div>',
-                        unsafe_allow_html=True
+                if passed:
+
+                    dialogue = random.Random(adm).choice(
+                        PASS_DIALOGUES
                     )
 
-                st.write("Don't give up. Comeback season starts now! 💪")
+                    card_class = "pass-card"
+                    emoji = "🏆"
+
+                else:
+
+                    dialogue = random.Random(adm).choice(
+                        FAIL_DIALOGUES
+                    )
+
+                    card_class = "fail-card"
+                    emoji = "💀"
+
+                # RESULT CARD
+
+                st.markdown(f"""
+                <div class="result-card {card_class}">
+
+                    <div style="font-size:60px">
+                        {emoji}
+                    </div>
+
+                    <div class="result-adm">
+                        {adm}
+                    </div>
+
+                    <div class="result-status">
+                        {row.status}
+                    </div>
+
+                    <div class="result-message">
+                        Failed Subjects: {len(fails)}
+                    </div>
+
+                </div>
+                """, unsafe_allow_html=True)
+
+                # FUNNY DIALOGUE
+
+                st.markdown(f"""
+                <div class="dialogue-card">
+
+                    <h3>{dialogue[0]}</h3>
+
+                    <p>{dialogue[1]}</p>
+
+                </div>
+                """, unsafe_allow_html=True)
+
+                # PASS EFFECTS
+
+                if passed:
+
+                    st.balloons()
+                    st.snow()
+
+                    st.success(
+                        "🏆 CONGRATULATIONS! SEMESTER CLEARED!"
+                    )
+
+                    st.write(
+                        "🔥 You survived the semester. Well done, legend!"
+                    )
+
+                # FAIL EFFECTS
+
+                else:
+
+                    st.error(
+                        "💀 SEMESTER BOSS DEFEATED YOU THIS TIME!"
+                    )
+
+                    st.warning(
+                        "🔥 COMEBACK SEASON STARTS NOW!"
+                    )
+
+                    st.markdown("### 📚 Failed Subjects")
+
+                    for subject in fails:
+
+                        st.markdown(
+                            f'<div class="subject">💀 {subject}</div>',
+                            unsafe_allow_html=True
+                        )
+
+                    st.info(
+                        "Don't give up. Your comeback story starts here."
+                    )
 
 
 # ADMIN PANEL
 
-with st.expander("Admin Panel"):
+with st.expander("🔐 Admin Panel"):
 
     secret = os.environ.get("ADMIN_PASSWORD", "")
 
@@ -238,11 +500,16 @@ with st.expander("Admin Panel"):
                 err = validate(new)
 
                 if err:
+
                     st.error(err)
 
                 else:
+
                     new.to_csv(CSV, index=False)
-                    st.success("Results saved successfully!")
+
+                    st.success(
+                        "Results saved successfully!"
+                    )
 
         elif password:
 
