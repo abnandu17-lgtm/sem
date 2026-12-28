@@ -21,7 +21,7 @@ PASS_DIALOGUES = [
     ("THALA FOR A REASON 😎", "No backlogs. Just pure dominance."),
     ("MISSION PASSED 🚀", "Respect +1000. Tension -100."),
     ("GOAT STATUS 🐐", "Even supplementary exams don't know you."),
-    ("VIRAT KOHLI MODE 🏏", "What a chase! Match finished successfully!")
+    ("VIRAT KOHLI MODE 🏏", "What a chase! Match finished successfully.")
 ]
 
 FAIL_DIALOGUES = [
@@ -41,7 +41,7 @@ st.set_page_config(
 )
 
 
-# CSS DESIGN AND EFFECTS
+# CSS DESIGN
 
 st.markdown("""
 <style>
@@ -58,8 +58,6 @@ st.markdown("""
     padding-top: 2rem;
     padding-bottom: 2rem;
 }
-
-/* HEADER */
 
 .hero {
     text-align: center;
@@ -100,8 +98,7 @@ st.markdown("""
         #34d399
     );
     border: 2px solid #a7f3d0;
-    animation: reveal 0.8s ease-out,
-               passGlow 2s infinite alternate;
+    animation: reveal 0.8s ease-out, passGlow 2s infinite alternate;
 }
 
 .fail-card {
@@ -112,8 +109,7 @@ st.markdown("""
         #fb7185
     );
     border: 2px solid #fecdd3;
-    animation: reveal 0.8s ease-out,
-               failGlow 1.5s infinite alternate;
+    animation: reveal 0.8s ease-out, failGlow 1.5s infinite alternate;
 }
 
 .result-status {
@@ -136,11 +132,7 @@ st.markdown("""
 /* DIALOGUE */
 
 .dialogue-card {
-    background: linear-gradient(
-        135deg,
-        #29213a,
-        #42315e
-    );
+    background: linear-gradient(135deg, #29213a, #42315e);
     border: 1px solid #8065a5;
     border-radius: 15px;
     padding: 20px;
@@ -173,38 +165,6 @@ st.markdown("""
 
 .subject:hover {
     transform: translateX(8px);
-}
-
-/* FAIL CELEBRATION */
-
-.fail-celebration {
-    text-align: center;
-    font-size: clamp(25px, 7vw, 40px);
-    padding: 15px;
-    animation: failShake 0.5s infinite;
-}
-
-.skull-rain {
-    text-align: center;
-    font-size: 30px;
-    letter-spacing: 8px;
-    padding: 12px;
-    animation: skullFall 1s ease-in-out infinite alternate;
-}
-
-.fail-alert {
-    text-align: center;
-    padding: 18px;
-    margin-top: 15px;
-    border-radius: 15px;
-    background: linear-gradient(
-        135deg,
-        #4c0519,
-        #be123c,
-        #881337
-    );
-    border: 2px solid #fb7185;
-    animation: alertGlow 1s infinite alternate;
 }
 
 /* BUTTON */
@@ -278,40 +238,6 @@ st.markdown("""
     }
 }
 
-@keyframes failShake {
-    0%, 100% {
-        transform: rotate(0deg);
-    }
-
-    25% {
-        transform: rotate(-5deg);
-    }
-
-    75% {
-        transform: rotate(5deg);
-    }
-}
-
-@keyframes skullFall {
-    from {
-        transform: translateY(-10px);
-    }
-
-    to {
-        transform: translateY(15px);
-    }
-}
-
-@keyframes alertGlow {
-    from {
-        box-shadow: 0 0 10px #e11d48;
-    }
-
-    to {
-        box-shadow: 0 0 35px #fb7185;
-    }
-}
-
 footer {
     visibility: hidden;
 }
@@ -320,10 +246,7 @@ footer {
     .result-card,
     .result-status,
     .dialogue-card,
-    .subject,
-    .fail-celebration,
-    .skull-rain,
-    .fail-alert {
+    .subject {
         animation: none !important;
     }
 }
@@ -386,7 +309,7 @@ if problem:
     st.stop()
 
 
-# SEARCH FORM
+# SEARCH
 
 st.markdown("## 🔍 Find Your Result")
 
@@ -500,7 +423,7 @@ if submitted:
                     unsafe_allow_html=True
                 )
 
-                # PASS CELEBRATION
+                # PASS EFFECTS
 
                 if passed:
 
@@ -510,43 +433,20 @@ if submitted:
                         "🏆 CONGRATULATIONS! SEMESTER CLEARED!"
                     )
 
-                    st.markdown("""
-                    <div class="dialogue-card">
-                        <h3>🎉 LEGENDARY PERFORMANCE 🎉</h3>
-                        <p>Mission accomplished. No backlogs!</p>
-                        <p>Parents: Proud. Friends: Jealous. 😎</p>
-                    </div>
-                    """, unsafe_allow_html=True)
+                    st.write(
+                        "🔥 You survived the semester. Well done, legend!"
+                    )
 
-                # FAIL CELEBRATION
+                # FAIL EFFECTS
 
                 else:
-
-                    st.markdown("""
-                    <div class="fail-alert">
-                        <h2>🚨 BACKLOG ALERT 🚨</h2>
-                        <p style="font-size:25px">
-                            💀 😭 💔 🥀 💀
-                        </p>
-                        <h3>THE QUESTION PAPER WON!</h3>
-                        <p>But the comeback is loading...</p>
-                    </div>
-
-                    <div class="fail-celebration">
-                        💀 😭 💔 🥀 💀
-                    </div>
-
-                    <div class="skull-rain">
-                        💀 💀 💀 💀 💀
-                    </div>
-                    """, unsafe_allow_html=True)
 
                     st.error(
                         "💀 SEMESTER BOSS DEFEATED YOU THIS TIME!"
                     )
 
                     st.warning(
-                        "🔥 YOUR COMEBACK STORY STARTS NOW!"
+                        "🔥 COMEBACK SEASON STARTS NOW!"
                     )
 
                     st.markdown("### 📚 Failed Subjects")
@@ -565,7 +465,7 @@ if submitted:
                         )
 
                     st.info(
-                        "One semester cannot decide your future. Keep going! 💪"
+                        "Don't give up. Your comeback story starts here."
                     )
 
 
