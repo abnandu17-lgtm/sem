@@ -2,6 +2,8 @@
 import os
 import re
 import random
+import html
+import textwrap
 from pathlib import Path
 
 import pandas as pd
@@ -26,7 +28,7 @@ FAIL_DIALOGUES = [
     ("BRO GOT COOKED 💀", "The question paper won this round."),
     ("BACKLOG DLC UNLOCKED 🎮", "New missions have entered your semester."),
     ("INTERVAL BLOCK 🍿", "Picture abhi baaki hai mere dost!"),
-    ("VILLAIN ORIGIN STORY 😭", "This is not the end. This is character development."),
+    ("VILLAIN ORIGIN STORY 😭", "This is character development."),
     ("COMEBACK LOADING 🔥", "Legends are not made in easy situations."),
     ("MISSION FAILED 💀", "Don't worry bro. Rematch is coming."),
     ("QUANTUM CONFUSION 🧠", "Even quantum physics couldn't predict this.")
@@ -39,7 +41,7 @@ st.set_page_config(
 )
 
 
-# CSS DESIGN AND ANIMATIONS
+# CSS DESIGN
 
 st.markdown("""
 <style>
@@ -86,7 +88,6 @@ st.markdown("""
     border-radius: 20px;
     margin-top: 25px;
     text-align: center;
-    animation: reveal 0.8s ease-out;
 }
 
 .pass-card {
@@ -97,7 +98,6 @@ st.markdown("""
         #34d399
     );
     border: 2px solid #a7f3d0;
-    box-shadow: 0 0 25px #10b981;
     animation: reveal 0.8s ease-out, passGlow 2s infinite alternate;
 }
 
@@ -109,7 +109,6 @@ st.markdown("""
         #fb7185
     );
     border: 2px solid #fecdd3;
-    box-shadow: 0 0 25px #f43f5e;
     animation: reveal 0.8s ease-out, failGlow 1.5s infinite alternate;
 }
 
@@ -133,8 +132,8 @@ st.markdown("""
 /* DIALOGUE */
 
 .dialogue-card {
-    background: #29213a;
-    border: 1px solid #55436c;
+    background: linear-gradient(135deg, #29213a, #42315e);
+    border: 1px solid #8065a5;
     border-radius: 15px;
     padding: 20px;
     margin-top: 18px;
@@ -147,7 +146,12 @@ st.markdown("""
     font-size: 22px;
 }
 
-/* SUBJECT LIST */
+.dialogue-card p {
+    color: white;
+    font-size: 16px;
+}
+
+/* FAILED SUBJECTS */
 
 .subject {
     background: #30243b;
@@ -251,7 +255,7 @@ footer {
 """, unsafe_allow_html=True)
 
 
-# VALIDATE DATA
+# VALIDATION
 
 def validate(df):
 
@@ -291,7 +295,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# LOAD DATA
+# LOAD CSV
 
 try:
     df = pd.read_csv(CSV, dtype=str).fillna("")
@@ -305,7 +309,7 @@ if problem:
     st.stop()
 
 
-# SEARCH FORM
+# SEARCH
 
 st.markdown("## 🔍 Find Your Result")
 
@@ -313,7 +317,7 @@ with st.form("result_form"):
 
     query = st.text_input(
         "Enter your admission number",
-        placeholder="for ex:24001A0233",
+        placeholder="e.g. 24001A0233",
         max_chars=20
     )
 
@@ -322,7 +326,7 @@ with st.form("result_form"):
     )
 
 
-# RESULT PROCESSING
+# DISPLAY RESULT
 
 if submitted:
 
@@ -343,9 +347,7 @@ if submitted:
         if hit.empty:
 
             st.error("🚫 Admission number not found.")
-            st.info(
-                "Check your admission number and try again."
-            )
+            st.info("Check your admission number and try again.")
 
         else:
 
@@ -391,46 +393,41 @@ if submitted:
 
                 # RESULT CARD
 
-                st.markdown(f"""
+                result_html = textwrap.dedent(f"""
                 <div class="result-card {card_class}">
-
-                    <div style="font-size:60px">
-                        {emoji}
-                    </div>
-
-                    <div class="result-adm">
-                        {adm}
-                    </div>
-
-                    <div class="result-status">
-                        {row.status}
-                    </div>
-
+                    <div style="font-size:60px">{emoji}</div>
+                    <div class="result-adm">{html.escape(adm)}</div>
+                    <div class="result-status">{row.status}</div>
                     <div class="result-message">
                         Failed Subjects: {len(fails)}
                     </div>
-
                 </div>
-                """, unsafe_allow_html=True)
+                """)
+
+                st.markdown(
+                    result_html,
+                    unsafe_allow_html=True
+                )
 
                 # FUNNY DIALOGUE
 
-                st.markdown(f"""
+                dialogue_html = textwrap.dedent(f"""
                 <div class="dialogue-card">
-
-                    <h3>{dialogue[0]}</h3>
-
-                    <p>{dialogue[1]}</p>
-
+                    <h3>{html.escape(dialogue[0])}</h3>
+                    <p>{html.escape(dialogue[1])}</p>
                 </div>
-                """, unsafe_allow_html=True)
+                """)
+
+                st.markdown(
+                    dialogue_html,
+                    unsafe_allow_html=True
+                )
 
                 # PASS EFFECTS
 
                 if passed:
 
                     st.balloons()
-                    st.snow()
 
                     st.success(
                         "🏆 CONGRATULATIONS! SEMESTER CLEARED!"
@@ -456,8 +453,14 @@ if submitted:
 
                     for subject in fails:
 
+                        subject_html = textwrap.dedent(f"""
+                        <div class="subject">
+                            💀 {html.escape(subject)}
+                        </div>
+                        """)
+
                         st.markdown(
-                            f'<div class="subject">💀 {subject}</div>',
+                            subject_html,
                             unsafe_allow_html=True
                         )
 
