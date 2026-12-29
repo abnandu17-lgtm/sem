@@ -9,12 +9,19 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
+
 
 BASE = Path(__file__).parent
 CSV = BASE / "data" / "students.csv"
 ASSETS = BASE / "assets"
 
+MANIKANTA_IMAGE = (
+    ASSETS / "file_00000006f98921199227d687a0d754c.png"
+)
+
 COLS = ["admission_no", "status", "failed_subjects"]
+
 
 PASS_DIALOGUES = [
     ("ACADEMIC WEAPON 🔥", "Bro came, wrote, conquered!"),
@@ -23,8 +30,9 @@ PASS_DIALOGUES = [
     ("THALA FOR A REASON 😎", "No backlogs. Just pure dominance."),
     ("MISSION PASSED 🚀", "Respect +1000. Tension -100."),
     ("GOAT STATUS 🐐", "Even supplementary exams don't know you."),
-    ("VIRAT KOHLI MODE 🏏", "What a chase! Match finished successfully.")
+    ("VIRAT KOHLI MODE 🏏", "What a chase! Match finished successfully!")
 ]
+
 
 FAIL_DIALOGUES = [
     ("BRO GOT COOKED 💀", "The question paper won this round."),
@@ -35,6 +43,7 @@ FAIL_DIALOGUES = [
     ("MISSION FAILED 💀", "Don't worry bro. Rematch is coming."),
     ("QUANTUM CONFUSION 🧠", "Even quantum physics couldn't predict this.")
 ]
+
 
 st.set_page_config(
     page_title="EEE 3-1 Results 2026",
@@ -188,7 +197,7 @@ st.markdown("""
     transform: scale(1.02);
 }
 
-/* GENERAL ANIMATIONS */
+/* ANIMATIONS */
 
 @keyframes reveal {
     0% {
@@ -240,82 +249,6 @@ st.markdown("""
     }
 }
 
-/* MANIKANTA CINEMATIC EFFECT */
-
-@keyframes cinematicEntry {
-    0% {
-        opacity: 0;
-        transform: scale(0.2);
-        filter: brightness(0);
-    }
-
-    60% {
-        opacity: 1;
-        transform: scale(1.08);
-        filter: brightness(1.5);
-    }
-
-    100% {
-        opacity: 1;
-        transform: scale(1);
-        filter: brightness(1);
-    }
-}
-
-@keyframes cinematicExit {
-    0%, 75% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0;
-        visibility: hidden;
-    }
-}
-
-.manikanta-popup {
-    position: relative;
-    text-align: center;
-    background: linear-gradient(
-        135deg,
-        #17040b,
-        #8b0000,
-        #250009
-    );
-    padding: 20px;
-    border: 2px solid #ff3030;
-    border-radius: 20px;
-    margin-top: 20px;
-    box-shadow:
-        0 0 20px #ff0000,
-        0 0 45px #8b0000;
-    animation: cinematicExit 3.5s forwards;
-}
-
-.manikanta-popup img {
-    width: 100%;
-    max-width: 350px;
-    max-height: 500px;
-    object-fit: contain;
-    border-radius: 14px;
-    border: 2px solid #ff3030;
-    box-shadow: 0 0 25px #ff3030;
-    animation: cinematicEntry 1.2s ease-out;
-}
-
-.manikanta-popup h2 {
-    color: #ff3333;
-    font-weight: 900;
-    font-size: 25px;
-    text-shadow: 0 0 12px #ff0000;
-}
-
-.manikanta-popup p {
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-}
-
 footer {
     visibility: hidden;
 }
@@ -324,9 +257,7 @@ footer {
     .result-card,
     .result-status,
     .dialogue-card,
-    .subject,
-    .manikanta-popup,
-    .manikanta-popup img {
+    .subject {
         animation: none !important;
     }
 }
@@ -453,6 +384,8 @@ if submitted:
                     if s.strip()
                 ]
 
+                # DIALOGUE SELECTION
+
                 if passed:
 
                     dialogue = random.Random(adm).choice(
@@ -485,44 +418,187 @@ if submitted:
 
                 if adm == "24001A0232" and not passed:
 
-                    # Automatically locate the uploaded PNG
-                    image_files = sorted(
-                        ASSETS.glob("*.png")
-                    )
+                    if MANIKANTA_IMAGE.is_file():
 
-                    if image_files:
+                        try:
 
-                        image_path = image_files[0]
+                            image_data = base64.b64encode(
+                                MANIKANTA_IMAGE.read_bytes()
+                            ).decode("utf-8")
 
-                        image_data = base64.b64encode(
-                            image_path.read_bytes()
-                        ).decode("utf-8")
+                            components.html(f"""
+                            <!DOCTYPE html>
+                            <html>
+                            <head>
 
-                        st.markdown(f"""
-                        <div class="manikanta-popup">
+                            <meta name="viewport"
+                            content="width=device-width, initial-scale=1.0">
 
-                            <h2>⚔️ THE KHANSAAR INCIDENT ⚔️</h2>
+                            <style>
 
-                            <img
-                                src="data:image/png;base64,{image_data}"
-                                alt="Manikanta cinematic reveal"
-                            >
+                            * {{
+                                box-sizing: border-box;
+                            }}
 
-                            <h2>CULT MUDOKULAM</h2>
+                            body {{
+                                margin: 0;
+                                padding: 5px;
+                                background: transparent;
+                                font-family: Arial, sans-serif;
+                            }}
 
-                            <h2>MANIKANTA NAIK 💀</h2>
+                            .popup {{
+                                background: linear-gradient(
+                                    135deg,
+                                    #17040b,
+                                    #8b0000,
+                                    #250009
+                                );
 
-                            <p>Khansaar ni gelichina Deva...</p>
+                                border: 2px solid #ff3030;
+                                border-radius: 20px;
+                                padding: 18px;
+                                text-align: center;
 
-                            <p>Semester ni gelavalekapoyadu ra! 😭🔥</p>
+                                box-shadow:
+                                    0 0 20px red,
+                                    0 0 45px #8b0000;
 
-                        </div>
-                        """, unsafe_allow_html=True)
+                                animation: entry 1s ease-out;
+                            }}
+
+                            .popup img {{
+                                display: block;
+                                width: 100%;
+                                max-width: 350px;
+                                max-height: 480px;
+                                object-fit: contain;
+
+                                margin: 15px auto;
+
+                                border-radius: 14px;
+                                border: 2px solid #ff3030;
+
+                                box-shadow: 0 0 25px red;
+
+                                animation: imagePop 1.3s ease-out;
+                            }}
+
+                            h2 {{
+                                color: #ff3333;
+                                font-size: 23px;
+                                font-weight: 900;
+                                text-shadow: 0 0 12px red;
+                            }}
+
+                            p {{
+                                color: white;
+                                font-size: 16px;
+                                font-weight: bold;
+                            }}
+
+                            .subtitle {{
+                                color: #ffd43b;
+                                font-size: 14px;
+                            }}
+
+                            @keyframes entry {{
+                                0% {{
+                                    opacity: 0;
+                                    transform: scale(0.3);
+                                }}
+
+                                70% {{
+                                    opacity: 1;
+                                    transform: scale(1.04);
+                                }}
+
+                                100% {{
+                                    opacity: 1;
+                                    transform: scale(1);
+                                }}
+                            }}
+
+                            @keyframes imagePop {{
+                                0% {{
+                                    opacity: 0;
+                                    transform: scale(0.2);
+                                    filter: brightness(0);
+                                }}
+
+                                70% {{
+                                    opacity: 1;
+                                    transform: scale(1.05);
+                                    filter: brightness(1.5);
+                                }}
+
+                                100% {{
+                                    opacity: 1;
+                                    transform: scale(1);
+                                    filter: brightness(1);
+                                }}
+                            }}
+
+                            @media (prefers-reduced-motion: reduce) {{
+                                .popup, .popup img {{
+                                    animation: none;
+                                }}
+                            }}
+
+                            </style>
+
+                            </head>
+
+                            <body>
+
+                            <div class="popup">
+
+                                <h2>
+                                    ⚔️ THE KHANSAAR INCIDENT ⚔️
+                                </h2>
+
+                                <p class="subtitle">
+                                    A special entry...
+                                </p>
+
+                                <img
+                                    src="data:image/png;base64,{image_data}"
+                                    alt="Cinematic Manikanta reveal"
+                                >
+
+                                <h2>
+                                    CULT MUDOKULAM
+                                </h2>
+
+                                <h2>
+                                    MANIKANTA NAIK 💀
+                                </h2>
+
+                                <p>
+                                    Khansaar ni gelichina Deva...
+                                </p>
+
+                                <p>
+                                    Semester ni gelavalekapoyadu ra! 😭🔥
+                                </p>
+
+                            </div>
+
+                            </body>
+                            </html>
+                            """, height=700, scrolling=False)
+
+                        except Exception as e:
+
+                            st.error(
+                                f"Could not display special image: {e}"
+                            )
 
                     else:
 
-                        st.warning(
-                            "Special image not found inside assets folder."
+                        st.error(
+                            "Manikanta image not found. "
+                            "Check the PNG filename inside assets."
                         )
 
 
