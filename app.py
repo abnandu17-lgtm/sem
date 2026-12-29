@@ -16,8 +16,9 @@ BASE = Path(__file__).parent
 CSV = BASE / "data" / "students.csv"
 ASSETS = BASE / "assets"
 
+# CORRECTED IMAGE PATH
 MANIKANTA_IMAGE = (
-    ASSETS / "file_00000006f98921199227d687a0d754c.png"
+    ASSETS / "file_000000006f98921199227d687a0d754c.png"
 )
 
 COLS = ["admission_no", "status", "failed_subjects"]
@@ -597,8 +598,7 @@ if submitted:
                     else:
 
                         st.error(
-                            "Manikanta image not found. "
-                            "Check the PNG filename inside assets."
+                            f"Manikanta image not found: {MANIKANTA_IMAGE}"
                         )
 
 
