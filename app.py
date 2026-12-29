@@ -4,6 +4,7 @@ import re
 import random
 import html
 import textwrap
+import base64
 from pathlib import Path
 
 import pandas as pd
@@ -11,6 +12,7 @@ import streamlit as st
 
 BASE = Path(__file__).parent
 CSV = BASE / "data" / "students.csv"
+ASSETS = BASE / "assets"
 
 COLS = ["admission_no", "status", "failed_subjects"]
 
@@ -186,7 +188,7 @@ st.markdown("""
     transform: scale(1.02);
 }
 
-/* ANIMATIONS */
+/* GENERAL ANIMATIONS */
 
 @keyframes reveal {
     0% {
@@ -238,6 +240,82 @@ st.markdown("""
     }
 }
 
+/* MANIKANTA CINEMATIC EFFECT */
+
+@keyframes cinematicEntry {
+    0% {
+        opacity: 0;
+        transform: scale(0.2);
+        filter: brightness(0);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(1.08);
+        filter: brightness(1.5);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+@keyframes cinematicExit {
+    0%, 75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+.manikanta-popup {
+    position: relative;
+    text-align: center;
+    background: linear-gradient(
+        135deg,
+        #17040b,
+        #8b0000,
+        #250009
+    );
+    padding: 20px;
+    border: 2px solid #ff3030;
+    border-radius: 20px;
+    margin-top: 20px;
+    box-shadow:
+        0 0 20px #ff0000,
+        0 0 45px #8b0000;
+    animation: cinematicExit 3.5s forwards;
+}
+
+.manikanta-popup img {
+    width: 100%;
+    max-width: 350px;
+    max-height: 500px;
+    object-fit: contain;
+    border-radius: 14px;
+    border: 2px solid #ff3030;
+    box-shadow: 0 0 25px #ff3030;
+    animation: cinematicEntry 1.2s ease-out;
+}
+
+.manikanta-popup h2 {
+    color: #ff3333;
+    font-weight: 900;
+    font-size: 25px;
+    text-shadow: 0 0 12px #ff0000;
+}
+
+.manikanta-popup p {
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
 footer {
     visibility: hidden;
 }
@@ -246,7 +324,9 @@ footer {
     .result-card,
     .result-status,
     .dialogue-card,
-    .subject {
+    .subject,
+    .manikanta-popup,
+    .manikanta-popup img {
         animation: none !important;
     }
 }
@@ -384,12 +464,67 @@ if submitted:
 
                 else:
 
-                    dialogue = random.Random(adm).choice(
-                        FAIL_DIALOGUES
-                    )
+                    if adm == "24001A0232":
+
+                        dialogue = (
+                            "CULT MUDOKULAM MANIKANTA NAIK 💀",
+                            "Khansaar ni gelichina Deva… semester ni gelavalekapoyadu ra! 😭🔥"
+                        )
+
+                    else:
+
+                        dialogue = random.Random(adm).choice(
+                            FAIL_DIALOGUES
+                        )
 
                     card_class = "fail-card"
                     emoji = "💀"
+
+
+                # SPECIAL MANIKANTA CINEMATIC IMAGE REVEAL
+
+                if adm == "24001A0232" and not passed:
+
+                    # Automatically locate the uploaded PNG
+                    image_files = sorted(
+                        ASSETS.glob("*.png")
+                    )
+
+                    if image_files:
+
+                        image_path = image_files[0]
+
+                        image_data = base64.b64encode(
+                            image_path.read_bytes()
+                        ).decode("utf-8")
+
+                        st.markdown(f"""
+                        <div class="manikanta-popup">
+
+                            <h2>⚔️ THE KHANSAAR INCIDENT ⚔️</h2>
+
+                            <img
+                                src="data:image/png;base64,{image_data}"
+                                alt="Manikanta cinematic reveal"
+                            >
+
+                            <h2>CULT MUDOKULAM</h2>
+
+                            <h2>MANIKANTA NAIK 💀</h2>
+
+                            <p>Khansaar ni gelichina Deva...</p>
+
+                            <p>Semester ni gelavalekapoyadu ra! 😭🔥</p>
+
+                        </div>
+                        """, unsafe_allow_html=True)
+
+                    else:
+
+                        st.warning(
+                            "Special image not found inside assets folder."
+                        )
+
 
                 # RESULT CARD
 
@@ -409,6 +544,7 @@ if submitted:
                     unsafe_allow_html=True
                 )
 
+
                 # FUNNY DIALOGUE
 
                 dialogue_html = textwrap.dedent(f"""
@@ -423,6 +559,7 @@ if submitted:
                     unsafe_allow_html=True
                 )
 
+
                 # PASS EFFECTS
 
                 if passed:
@@ -436,6 +573,7 @@ if submitted:
                     st.write(
                         "🔥 You survived the semester. Well done, legend!"
                     )
+
 
                 # FAIL EFFECTS
 
